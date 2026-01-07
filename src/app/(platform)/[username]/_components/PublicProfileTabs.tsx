@@ -1,18 +1,15 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import PublicHistoryList from '@/app/(platform)/[username]/_components/PublicHistoryList'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import PublicActivityList from '@/app/(platform)/[username]/_components/PublicActivityList'
 import PublicPositionsList from '@/app/(platform)/[username]/_components/PublicPositionsList'
-import PortfolioOpenOrdersList from '@/app/(platform)/portfolio/_components/PortfolioOpenOrdersList'
 import { cn } from '@/lib/utils'
-import { useUser } from '@/stores/useUser'
 
-type TabType = 'positions' | 'openOrders' | 'history'
+type TabType = 'positions' | 'activity'
 
 const baseTabs = [
   { id: 'positions' as const, label: 'Positions' },
-  { id: 'openOrders' as const, label: 'Open orders' },
-  { id: 'history' as const, label: 'History' },
+  { id: 'activity' as const, label: 'Activity' },
 ]
 
 interface PublicProfileTabsProps {
@@ -20,26 +17,11 @@ interface PublicProfileTabsProps {
 }
 
 export default function PublicProfileTabs({ userAddress }: PublicProfileTabsProps) {
-  const user = useUser()
   const [activeTab, setActiveTab] = useState<TabType>('positions')
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [indicatorStyle, setIndicatorStyle] = useState({ left: 0, width: 0 })
   const [isInitialized, setIsInitialized] = useState(false)
-  const canShowOpenOrders = Boolean(
-    user?.proxy_wallet_address
-    && userAddress
-    && user.proxy_wallet_address.toLowerCase() === userAddress.toLowerCase(),
-  )
-  const tabs = useMemo(
-    () => (canShowOpenOrders ? baseTabs : baseTabs.filter(tab => tab.id !== 'openOrders')),
-    [canShowOpenOrders],
-  )
-
-  useEffect(() => {
-    if (!canShowOpenOrders && activeTab === 'openOrders') {
-      setActiveTab('positions')
-    }
-  }, [activeTab, canShowOpenOrders])
+  const tabs = useMemo(() => baseTabs, [])
 
   useLayoutEffect(() => {
     const activeTabIndex = tabs.findIndex(tab => tab.id === activeTab)
@@ -99,8 +81,7 @@ export default function PublicProfileTabs({ userAddress }: PublicProfileTabsProp
 
       <div className="space-y-4 px-0 pt-4 pb-0 sm:px-0">
         {activeTab === 'positions' && <PublicPositionsList userAddress={userAddress} />}
-        {activeTab === 'openOrders' && <PortfolioOpenOrdersList userAddress={userAddress} />}
-        {activeTab === 'history' && <PublicHistoryList userAddress={userAddress} />}
+        {activeTab === 'activity' && <PublicActivityList userAddress={userAddress} />}
       </div>
     </div>
   )
