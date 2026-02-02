@@ -55,12 +55,12 @@ export default function Loading() {
 
         <div className="space-y-4 px-4 pt-4 pb-5 sm:px-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <Skeleton className="h-10 w-full sm:w-[420px]" />
+            <Skeleton className="h-10 w-full sm:w-105" />
             <Skeleton className="h-10 w-36" />
           </div>
 
           <div className="overflow-x-auto">
-            <div className="min-w-[920px]">
+            <div className="min-w-230">
               <div
                 className={`
                   grid grid-cols-[2.2fr_1fr_1fr_1fr_1fr_auto] items-center gap-3 border-b px-2 pb-3 text-xs uppercase
