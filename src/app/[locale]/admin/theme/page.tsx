@@ -1,8 +1,8 @@
 'use cache'
 
+import type { AdminThemeSiteSettingsInitialState } from '@/app/[locale]/admin/theme/_types/theme-form-state'
 import { setRequestLocale } from 'next-intl/server'
 import AdminThemeSettingsForm from '@/app/[locale]/admin/theme/_components/AdminThemeSettingsForm'
-import AdminThemeSiteSettingsForm from '@/app/[locale]/admin/theme/_components/AdminThemeSiteSettingsForm'
 import { SettingsRepository } from '@/lib/db/queries/settings'
 import { getSupabasePublicAssetUrl } from '@/lib/supabase'
 import { getThemePresetOptions } from '@/lib/theme'
@@ -19,6 +19,10 @@ export default async function AdminThemeSettingsPage({ params }: PageProps<'/[lo
   const initialThemeSiteImageUrl = initialThemeSiteSettings.logoMode === 'image'
     ? getSupabasePublicAssetUrl(initialThemeSiteSettings.logoImagePath || null)
     : null
+  const initialThemeSiteSettingsWithImage: AdminThemeSiteSettingsInitialState = {
+    ...initialThemeSiteSettings,
+    logoImageUrl: initialThemeSiteImageUrl,
+  }
   const presetOptions = getThemePresetOptions()
 
   return (
@@ -26,28 +30,14 @@ export default async function AdminThemeSettingsPage({ params }: PageProps<'/[lo
       <div className="grid gap-2">
         <h1 className="text-2xl font-semibold">Theme</h1>
         <p className="text-sm text-muted-foreground">
-          Configure brand identity, colors, and radius.
+          Configure colors and corner style.
         </p>
       </div>
 
-      <AdminThemeSiteSettingsForm
-        initialSiteName={initialThemeSiteSettings.siteName}
-        initialSiteDescription={initialThemeSiteSettings.siteDescription}
-        initialLogoMode={initialThemeSiteSettings.logoMode}
-        initialLogoSvg={initialThemeSiteSettings.logoSvg}
-        initialLogoImagePath={initialThemeSiteSettings.logoImagePath}
-        initialLogoImageUrl={initialThemeSiteImageUrl}
-      />
-
       <AdminThemeSettingsForm
         presetOptions={presetOptions}
-        initialPreset={initialThemeSettings.preset}
-        initialRadius={initialThemeSettings.radius}
-        initialLightJson={initialThemeSettings.lightJson}
-        initialDarkJson={initialThemeSettings.darkJson}
-        siteName={initialThemeSiteSettings.siteName}
-        logoSvg={initialThemeSiteSettings.logoSvg}
-        logoImageUrl={initialThemeSiteImageUrl}
+        initialThemeSettings={initialThemeSettings}
+        initialThemeSiteSettings={initialThemeSiteSettingsWithImage}
       />
     </section>
   )
