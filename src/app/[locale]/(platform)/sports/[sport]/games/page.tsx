@@ -5,6 +5,7 @@ import type { SupportedLocale } from '@/i18n/locales'
 import { setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { buildSportsGamesCards } from '@/app/[locale]/(platform)/sports/_components/sports-games-data'
+import { mergeUniqueEventsById } from '@/app/[locale]/(platform)/sports/_components/sports-games-utils'
 import SportsGamesCenter from '@/app/[locale]/(platform)/sports/_components/SportsGamesCenter'
 import { EventRepository } from '@/lib/db/queries/event'
 import { SportsMenuRepository } from '@/lib/db/queries/sports-menu'
@@ -37,18 +38,29 @@ export default async function SportsGamesBySportPage({
     notFound()
   }
 
-  const { data: events } = await EventRepository.listEvents({
-    tag: 'sports',
+  const commonParams = {
+    tag: 'sports' as const,
     search: '',
     userId: '',
     bookmarked: false,
-    status: 'active',
     locale: locale as SupportedLocale,
     sportsSportSlug: canonicalSportSlug,
-    sportsSection: 'games',
-  })
+    sportsSection: 'games' as const,
+  }
 
-  const cards = buildSportsGamesCards(events ?? [])
+  const [activeResult, resolvedResult] = await Promise.all([
+    EventRepository.listEvents({
+      ...commonParams,
+      status: 'active',
+    }),
+    EventRepository.listEvents({
+      ...commonParams,
+      status: 'resolved',
+    }),
+  ])
+
+  const mergedEvents = mergeUniqueEventsById(activeResult.data ?? [], resolvedResult.data ?? [])
+  const cards = buildSportsGamesCards(mergedEvents)
   const sportTitle = layoutData?.h1TitleBySlug[canonicalSportSlug] ?? canonicalSportSlug.toUpperCase()
 
   return (
